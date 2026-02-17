@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-color: #2563eb; /* Azul más moderno */
+            --brand-hover: #1d4ed8;
+            --header-bg: #1e293b;
+            --header-text: #ffffff;
+            
+            --pdf-font-family: 'Segoe UI', sans-serif;
+            --pdf-font-size: 14px;
+            --company-title-size: 24px;
+            
+            --gallery-text-size: 14px;
+            --gallery-title-size: 18px;
+            --gallery-font-family: 'Segoe UI', sans-serif;
+            
+            --app-bg: #f3f4f6; /* Gris muy suave */
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            background-color: var(--app-bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-primary);
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            line-height: 1.6;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-up { animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        .stagger-item { opacity: 0; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .stagger-item:nth-child(1) { animation-delay: 0.05s; }
+        .stagger-item:nth-child(2) { animation-delay: 0.1s; }
+        .stagger-item:nth-child(3) { animation-delay: 0.15s; }
+        .stagger-item:nth-child(4) { animation-delay: 0.2s; }
+        .stagger-item:nth-child(5) { animation-delay: 0.25s; }
+        .stagger-item:nth-child(n+6) { animation-delay: 0.3s; }
+
+        @keyframes textFade {
+            0%, 20% { opacity: 1; }
+            50% { opacity: 0.6; }
+            80%, 100% { opacity: 1; }
+        }
+        .brand-animated-text { animation: textFade 4s ease-in-out infinite; font-weight: 800; letter-spacing: -0.02em; }
+
+        /* --- UI PRINCIPAL (NAVBAR & LAYOUT) --- */
+        .navbar {
+            background: rgba(255, 255, 255, 0.85) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            padding: 0.8rem 0;
+        }
+        .navbar-brand { color: var(--text-primary) !important; font-size: 1.25rem; }
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 0 2px;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover { color: var(--brand-color) !important; background-color: rgba(37, 99, 235, 0.05); }
+        .nav-link.active { color: var(--brand-color) !important; background-color: rgba(37, 99, 235, 0.08); }
+
+        .container.py-4 { padding-top: 2rem !important; padding-bottom: 3rem !important; }
+
+        /* --- TOOLBAR --- */
+        .toolbar-container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- INPUTS & CONTROLES --- */
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            font-size: 0.95rem;
+            background-color: #fff;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--brand-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .input-group-text { background: #f9fafb; border-color: var(--border-color); border-radius: 10px 0 0 10px; }
+        .search-modern { border-radius: 10px !important; }
+
+        /* --- BOTONES --- */
+        .btn {
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.01em;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .btn-primary { background-color: var(--brand-color); border-color: var(--brand-color); }
+        .btn-primary:hover { background-color: var(--brand-hover); border-color: var(--brand-hover); transform: translateY(-1px); }
+        .btn-light { background-color: #fff; border: 1px solid var(--border-color); color: var(--text-secondary); }
+        .btn-light:hover { background-color: #f9fafb; color: var(--text-primary); border-color: #d1d5db; }
+
+        /* --- TARJETAS PROFESIONALES --- */
+        .modern-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            height: 100%;
+            position: relative;
+            display: flex; flex-direction: column;
+        }
+        .modern-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.1);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+        
+        .card-img-wrapper {
+            height: 160px;
+            overflow: hidden;
+            background-color: #f8fafc;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .card-img-top { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+        .modern-card:hover .card-img-top { transform: scale(1.08); }
+        
+        .status-badge {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+            backdrop-filter: blur(4px);
+            z-index: 2;
+        }
+        .type-badge {
+            position: absolute; top: 12px; left: 12px;
+            background: rgba(17, 24, 39, 0.75);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .card-actions-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: rgba(255,255,255,0.95);
+            padding: 12px;
+            transform: translateY(100%);
+            transition: transform 0.2s ease-out;
+            display: flex; gap: 8px;
+            z-index: 5;
+            backdrop-filter: blur(5px);
+            border-top: 1px solid var(--border-color);
+        }
+        .modern-card:hover .card-actions-overlay { transform: translateY(0); }
+
+        /* Lista de clientes estilo profesional */
+        .client-list-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 16px; border-bottom: 1px solid var(--border-color); 
+            cursor: pointer; transition: background 0.1s;
+        }
+        .client-list-item:hover { background-color: #f8fafc; }
+        .client-list-item:last-child { border-bottom: none; }
+        .client-avatar { 
+            width: 42px; height: 42px; 
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); 
+            color: #3730a3;
+            border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: 700; font-size: 1.1rem;
+            margin-right: 15px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* --- DOCUMENTO (HOJA DE PAPEL) --- */
+        .invoice-box {
+            background: white;
+            max-width: 21.59cm;
+            margin: 0 auto 40px auto;
+            padding: 50px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 2px;
+            min-height: 27.94cm;
+            position: relative;
+            font-family: var(--pdf-font-family) !important;
+            font-size: var(--pdf-font-size) !important;
+            color: #333;
+        }
+        
+        .doc-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid var(--brand-color); padding-bottom: 25px; }
+        .header-col-logo { flex: 0 0 20%; text-align: left; }
+        .header-col-company { flex: 0 0 60%; text-align: center; }
+        .header-col-meta { flex: 0 0 20%; text-align: right; }
+        
+        .doc-company-info h2 { margin: 0 0 5px 0; color: var(--brand-color); font-weight: 800; text-transform: uppercase; font-size: var(--company-title-size); line-height: 1.1; letter-spacing: -0.5px; }
+        .doc-meta-title { color: var(--brand-color); font-weight: 700; text-transform: uppercase; font-size: 1.2em; margin-bottom: 8px; display: block; }
+        .doc-meta-data { font-size: 0.9em; color: #4b5563; line-height: 1.5; }
+        
+        .doc-client-section { background-color: #f9fafb; border-radius: 8px; padding: 20px; margin-bottom: 25px; border: 1px solid #f3f4f6; }
+        .doc-section-title { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.05em; }
+        
+        .doc-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 25px; }
+        .doc-table thead th { 
+            background-color: var(--header-bg); 
+            color: var(--header-text); 
+            padding: 12px 15px; 
+            font-weight: 600; 
+            text-transform: uppercase; 
+            font-size: 0.8rem; 
+            letter-spacing: 0.03em;
+        }
+        .doc-table thead th:first-child { border-top-left-radius: 6px; }
+        .doc-table thead th:last-child { border-top-right-radius: 6px; }
+        .doc-table tbody td { padding: 12px 15px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+        .doc-table tbody tr:last-child td { border-bottom: 1px solid #e5e7eb; }
+        
+        .doc-footer-row { display: flex; justify-content: space-between; margin-top: 10px; }
+        .doc-notes-col { flex: 0 0 55%; padding-right: 30px; }
+        .doc-totals-col { flex: 0 0 40%; }
+        
+        .doc-totals-table { width: 100%; border-collapse: collapse; }
+        .doc-totals-table td { padding: 8px 12px; border-bottom: 1px solid #f3f4f6; }
+        .doc-totals-table .total-label { text-align: right; font-weight: 600; color: #4b5563; }
+        .doc-totals-table .total-value { text-align: right; font-weight: 700; color: #111827; }
+        .doc-totals-table .total-final-row { background-color: var(--brand-color); color: white; border-radius: 6px; }
+        .doc-totals-table .total-final-row td { border: none; padding: 15px; font-size: 1.15em; }
+        
+        .doc-input { 
+            width: 100%; background: transparent; border: 1px solid transparent; padding: 2px 0; 
+            font-family: inherit; font-size: inherit; color: inherit; resize: none; outline: none;
+            transition: border-bottom-color 0.2s;
+        }
+        .doc-input:hover, .doc-input:focus { border-bottom: 1px dashed #d1d5db; background-color: rgba(255,255,255,0.5); }
+
+        /* GALERIA & IMPRESION */
+        .gallery-page { display: flex; flex-direction: column; page-break-before: always; min-height: 27cm; position: relative; font-family: var(--gallery-font-family) !important; }
+        .gallery-card-sheet { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 25px; height: 46%; display: flex; flex-direction: column; background: white; box-shadow: none; }
+        .gallery-card-header { background-color: var(--brand-color); color: white; padding: 10px 15px; font-weight: 700; text-transform: uppercase; font-size: var(--gallery-title-size) !important; text-align: center; }
+        .gallery-card-body { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+        .gallery-card-img { max-height: 250px; max-width: 95%; object-fit: contain; margin-bottom: 15px; }
+        .gallery-card-desc { width: 100%; background-color: #f9fafb; border: 1px solid #f3f4f6; border-radius: 6px; padding: 15px; font-size: var(--gallery-text-size) !important; font-family: var(--gallery-font-family) !important; color: #374151; white-space: pre-wrap; flex-grow: 1; }
+        .gallery-footer { margin-top: auto; border-top: 1px solid #e5e7eb; padding-top: 10px; text-align: right; color: #9ca3af; font-size: 0.85em; }
+
+        #print-area { display: none; }
+        @media print {
+            body { background: white; margin: 0; }
+            .no-print, .navbar, .toolbar-container, .btn, .modal, .ios-toast-container, .ios-modal-overlay, .modal-backdrop { display: none !important; }
+            .invoice-box, .gallery-page { box-shadow: none; margin: 0; padding: 0; width: 100%; max-width: 100%; border: none; min-height: auto; }
+            .invoice-box { page-break-after: always; }
+            .doc-input { border: none !important; padding: 0; resize: none; }
+            .doc-input::placeholder { color: transparent; }
+            #print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+            #editorArea { display: none; }
+            @page { margin: 1cm; size: auto; }
+            body.print-ticket @page { size: 80mm auto; margin: 0; }
+        }
+
+        /* Estilos Ticket */
+        .ticket-box { width: 72mm; margin: 0 auto; background: white; font-family: 'Arial', sans-serif !important; font-size: 11px; }
+        .ticket-header { text-align: center; margin-bottom: 10px; border-bottom: 1px dashed #000; padding-bottom: 5px; }
+        .ticket-table { width: 100%; font-size: 11px; }
+        .ticket-table th { text-align: left; border-bottom: 1px solid #000; }
+        .ticket-total { text-align: right; font-weight: bold; font-size: 14px; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px; }
+
+        /* MODALES ESTILO IOS */
+        .modal-content { border-radius: 24px; border: none; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+        .modal-header { border-bottom: 1px solid rgba(0,0,0,0.06); padding: 18px 24px; justify-content: center; }
+        .modal-title { font-weight: 700; font-size: 1.1rem; color: #111827; }
+        .modal-header .btn-close { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); background-color: #f3f4f6; border-radius: 50%; opacity: 0.7; padding: 0.6rem; background-size: 0.8em; margin: 0; }
+        .modal-body { padding: 24px; }
+        .modal-footer { border-top: 1px solid rgba(0,0,0,0.06); padding: 18px 24px; }
+        
+        /* NOTIFICACIONES IOS */
+        .ios-toast-container { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+        .ios-toast { 
+            background: rgba(255,255,255,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            padding: 14px 24px; border-radius: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.05); 
+            display: flex; align-items: center; gap: 12px; animation: slideDown 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); 
+            pointer-events: auto; min-width: 240px; justify-content: center; border: 1px solid rgba(255,255,255,0.5);
+        }
+        .ios-toast.error i { color: #ef4444; } .ios-toast.success i { color: #10b981; } .ios-toast.warning i { color: #f59e0b; }
+        .ios-toast span { font-weight: 600; font-size: 0.95rem; color: #1f2937; letter-spacing: -0.01em; }
+        @keyframes slideDown { from { transform: translateY(-50px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+        /* MODAL CONFIRMACION IOS */
+        .ios-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 10001; display: none; align-items: center; justify-content: center; animation: fadeIn 0.2s; backdrop-filter: blur(4px); }
+        .ios-modal { width: 280px; background: rgba(250,250,250,0.95); backdrop-filter: blur(20px); border-radius: 14px; overflow: hidden; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: popIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .ios-modal-content { padding: 24px 20px; }
+        .ios-modal-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 6px; color: #000; }
+        .ios-modal-text { font-size: 0.9rem; color: #000; line-height: 1.4; }
+        .ios-modal-actions { display: flex; border-top: 1px solid rgba(0,0,0,0.15); }
+        .ios-btn { flex: 1; padding: 14px; font-size: 1rem; color: #007aff; background: transparent; border: none; cursor: pointer; transition: background 0.1s; }
+        .ios-btn:active { background: rgba(0,0,0,0.05); }
+        .ios-btn.cancel { font-weight: 400; }
+        .ios-btn.confirm { font-weight: 600; border-left: 1px solid rgba(0,0,0,0.15); }
+        .ios-btn.danger { color: #ef4444; }
+        @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Kit/Package styles */
+        .package-icon { width: 42px; height: 42px; background-color: #f0f9ff; color: var(--brand-color); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .kit-items-preview { font-size: 0.85rem; color: var(--text-secondary); margin-top: 12px; }
+        .kit-item-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
+        .kit-total-price { font-size: 1.3rem; font-weight: 800; color: var(--text-primary); }
+
+        /* Modal Selección Múltiple */
+        .multi-item { cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
+        .multi-item:hover { background-color: #f9fafb; border-color: #e5e7eb; }
+        .multi-item.selected { background-color: #eff6ff; border-color: var(--brand-color); }
+        #multiSelectModal { z-index: 2060 !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor de Notificaciones iOS -->
+    <div id="iosToastContainer" class="ios-toast-container"></div>
+
+    <!-- Modal de Confirmación iOS -->
+    <div id="iosModalOverlay" class="ios-modal-overlay">
+        <div class="ios-modal">
+            <div class="ios-modal-content">
+                <div id="iosModalTitle" class="ios-modal-title">Título</div>
+                <div id="iosModalText" class="ios-modal-text">Mensaje</div>
+            </div>
+            <div class="ios-modal-actions" id="iosModalActions"></div>
+        </div>
+    </div>
+
+    <!-- Navegación -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top no-print">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#" id="navbarBrandText">
+                <span class="bg-primary text-white rounded-3 p-2 me-2 shadow-sm d-flex align-items-center justify-content-center" style="width:36px; height:36px;"><i class="fas fa-cube fa-sm"></i></span>
+                <span class="brand-animated-text">Mi Cotizador</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="#" onclick="showSection('quoteSection')">Cotizador</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('clientsSection')">Clientes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('historySection')">Historial</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('productsSection')">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('packagesSection')">Kits</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('configSection')"><i class="fas fa-cog"></i></a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+
+        <!-- ================= SECCIÓN COTIZADOR ================= -->
+        <div id="quoteSection" class="section-content animate-up">
+            
+            <!-- TOOLBAR -->
+            <div class="toolbar-container no-print">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-3 col-md-6">
+                        <label class="small fw-bold text-uppercase text-secondary mb-2 d-block" style="font-size: 0.7rem; letter-spacing: 0.05em;">Agregar Item</label>
+                        <div class="input-group">
+                            <button onclick="openMultiSelectModal('quote')" class="btn btn-outline-secondary" title="Selección Múltiple" data-bs-toggle="tooltip"><i class="fas fa-tasks"></i></button>
+                            <select id="productSelector" class="form-select border-0 bg-light"><option value="">Buscar Producto...</option></select>
+                            <button onclick="addToQuoteFromSelector('product')" class="btn btn-light border"><i class="fas fa-plus text-primary"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <label class="small fw-bold text-uppercase text-secondary mb-2 d-block" style="font-size: 0.7rem; letter-spacing: 0.05em;">Agregar Kit</label>
+                        <div class="input-group">
+                            <select id="packageSelector" class="form-select border-0 bg-light"><option value="">Buscar Paquete...</option></select>
+                            <button onclick="addToQuoteFromSelector('package')" class="btn btn-light border"><i class="fas fa-plus text-primary"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-12 d-flex justify-content-md-end align-items-end gap-2 flex-wrap">
+                        <div class="d-flex align-items-center bg-white border rounded-3 px-3 py-2 me-2 shadow-sm">
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" id="galleryCheck" checked>
+                                <label class="form-check-label small fw-bold ms-2 text-secondary" for="galleryCheck">Galería</label>
+                            </div>
+                        </div>
+                        <button onclick="clearQuote()" class="btn btn-light text-danger border shadow-sm" title="Limpiar"><i class="fas fa-eraser"></i></button>
+                        <button onclick="saveQuoteToHistory()" class="btn btn-white border fw-bold text-success shadow-sm"><i class="fas fa-save me-1"></i> Guardar</button>
+                        <button onclick="openPreviewModal()" class="btn btn-white border fw-bold text-dark shadow-sm"><i class="fas fa-eye me-1"></i> Vista</button>
+                        <button onclick="openPrintChoiceModal()" class="btn btn-primary fw-bold px-4 shadow-sm"><i class="fas fa-print me-2"></i> Imprimir</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCUMENTO DE EDICIÓN (WYSIWYG) -->
+            <div class="invoice-box" id="editorArea">
+                
+                <!-- HEADER CENTRADO -->
+                <div class="doc-header-row">
+                    <!-- Logo Izquierda -->
+                    <div class="header-col-logo">
+                        <img id="printCompanyLogo" src="" alt="Logo" style="max-height: 80px; display: none;">
+                    </div>
+                    
+                    <!-- Info Centro -->
+                    <div class="header-col-company doc-company-info">
+                        <h2 id="printCompanyName">EMPRESA</h2>
+                        <div class="text-muted small mt-1" id="printCompanyAddress">Dirección</div>
+                        <div class="text-muted small" id="printCompanyPhone">Teléfono</div>
+                    </div>
+                    
+                    <!-- Meta Derecha -->
+                    <div class="header-col-meta doc-meta-box">
+                        <div class="doc-meta-title">COTIZACIÓN</div>
+                        <div class="doc-meta-data">
+                            <strong>Folio:</strong> <span id="quoteFolio" class="text-danger fw-bold">#0000</span><br>
+                            <strong>Fecha:</strong> <span id="currentDate">--/--/--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MENSAJE INTRODUCCIÓN / AGENTE -->
+                <div class="doc-intro-box" id="printIntroMessage"></div>
+
+                <!-- CLIENTE -->
+                <div class="doc-client-section">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="doc-section-title mb-0 me-2">INFORMACIÓN DEL CLIENTE</div>
+                                <button class="btn btn-sm btn-light text-primary py-0 px-2 no-print shadow-none border-0" onclick="openClientSelectorModal()" title="Buscar Cliente"><i class="fas fa-search"></i></button>
+                            </div>
+                            <input type="text" id="clientName" class="doc-input fs-5 fw-bold" placeholder="Nombre del Cliente / Empresa">
+                            <input type="text" id="clientAddress" class="doc-input small" placeholder="Dirección completa">
+                            <input type="text" id="clientContact" class="doc-input small" placeholder="Teléfono / Email">
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="doc-section-title">RFC / ID</div>
+                            <input type="text" id="clientId" class="doc-input text-md-end fw-bold" placeholder="XEXX010101000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABLA -->
+                <table class="doc-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%;">DESCRIPCIÓN</th>
+                            <th style="width: 10%; text-align: center;">CANT.</th>
+                            <th style="width: 20%; text-align: right;">PRECIO UNIT.</th>
+                            <th style="width: 20%; text-align: right;">IMPORTE</th>
+                            <th style="width: 1px;" class="no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="quoteBody"></tbody>
+                </table>
+
+                <!-- FOOTER (NOTAS Y TOTALES) -->
+                <div class="doc-footer-row">
+                    <div class="doc-notes-col">
+                        <div class="doc-section-title" id="notesLabel">TÉRMINOS Y CONDICIONES</div>
+                        <textarea id="quoteNotes" class="doc-input small text-secondary" rows="5" placeholder="Ingrese condiciones..."></textarea>
+                    </div>
+                    <div class="doc-totals-col">
+                        <table class="doc-totals-table">
+                            <tr>
+                                <td class="total-label">Subtotal:</td>
+                                <td class="total-value" id="quoteSubtotal">$0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="total-label">
+                                    <div class="form-check form-switch d-inline-block no-print me-1">
+                                        <input class="form-check-input" type="checkbox" id="taxCheck" checked onchange="renderQuote()">
+                                    </div>
+                                    IVA (<span id="taxRateDisplay">16</span>%):
+                                </td>
+                                <td class="total-value" id="quoteTax">$0.00</td>
+                            </tr>
+                            <tr class="total-final-row">
+                                <td class="total-label text-white">TOTAL:</td>
+                                <td class="total-value text-white" id="quoteTotal">$0.00</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-5 pt-3 border-top text-muted small">
+                    <p class="mb-0">Gracias por su preferencia.</p>
+                </div>
+
+            </div> <!-- End Invoice Box -->
+        </div>
+
+        <!-- ================= SECCIÓN CLIENTES ================= -->
+        <div id="clientsSection" class="section-content d-none animate-up">
+            <div class="toolbar-container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h3 class="fw-bold mb-1 text-dark"><i class="fas fa-users me-2 text-primary"></i>Directorio de Clientes</h3>
+                        <p class="text-muted small mb-0">Gestiona tu cartera de clientes frecuentes.</p>
+                    </div>
+                    <div class="col-md-6 d-flex gap-2 justify-content-md-end mt-3 mt-md-0">
+                        <div class="input-group" style="max-width: 300px;">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                            <input type="text" id="searchClient" class="form-control border-start-0" placeholder="Buscar cliente..." onkeyup="renderClients()">
+                        </div>
+                        <button class="btn btn-primary" onclick="openClientModal()"><i class="fas fa-plus me-1"></i> Nuevo</button>
+                    </div>
+                </div>
+            </div>
+            <div id="clientsGrid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"></div>
+            <div id="noClientsMsg" class="text-center p-5 text-muted d-none">
+                <div class="mb-3"><i class="fas fa-user-slash fa-3x opacity-25"></i></div>
+                <h5 class="fw-bold text-dark">No hay clientes</h5>
+                <p class="small">Registra a tus clientes para cotizar más rápido.</p>
+            </div>
+        </div>
+
+        <!-- ================= OTRAS SECCIONES ================= -->
+        
+        <div id="historySection" class="section-content d-none animate-up">
+            <div class="toolbar-container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                         <h3 class="fw-bold mb-1 text-dark"><i class="fas fa-history me-2 text-primary"></i>Historial</h3>
+                         <p class="text-muted small mb-0">Revisa tus cotizaciones guardadas.</p>
+                    </div>
+                    <div class="col-auto ms-auto"><input type="text" id="searchHistory" class="form-control search-modern" placeholder="Buscar..." onkeyup="renderHistory()"></div>
+                </div>
+            </div>
+            <div class="row g-4" id="historyGrid"></div>
+            <div id="emptyHistoryMsg" class="text-center p-5 d-none">
+                <div class="mb-3"><i class="fas fa-folder-open fa-3x opacity-25"></i></div>
+                <h5 class="fw-bold text-dark">Sin historial</h5>
+                <p class="small">Aún no has guardado ninguna cotización.</p>
+            </div>
+        </div>
+
+        <div id="productsSection" class="section-content d-none animate-up">
+            <div class="toolbar-container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h3 class="fw-bold mb-1 text-dark"><i class="fas fa-box me-2 text-primary"></i>Inventario</h3>
+                        <p class="text-muted small mb-0">Gestiona tus productos y servicios.</p>
+                    </div>
+                    <div class="col-md-6 d-flex gap-2 justify-content-md-end mt-3 mt-md-0">
+                        <div class="input-group" style="max-width: 300px;">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                            <input type="text" id="searchProduct" class="form-control border-start-0" placeholder="Buscar producto..." onkeyup="renderProducts()">
+                        </div>
+                        <button class="btn btn-primary" onclick="openProductModal()"><i class="fas fa-plus me-1"></i> Nuevo</button>
+                    </div>
+                </div>
+            </div>
+            <div id="productsGrid" class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4"></div>
+        </div>
+
+        <div id="packagesSection" class="section-content d-none animate-up">
+            <div class="toolbar-container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h3 class="fw-bold mb-1 text-dark"><i class="fas fa-cubes me-2 text-primary"></i>Kits y Paquetes</h3>
+                        <p class="text-muted small mb-0">Agrupa productos para vender más rápido.</p>
+                    </div>
+                    <div class="col-md-6 d-flex gap-2 justify-content-md-end mt-3 mt-md-0">
+                        <div class="input-group" style="max-width: 300px;">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                            <input type="text" id="searchPackage" class="form-control border-start-0" placeholder="Buscar kit..." onkeyup="renderPackages()">
+                        </div>
+                        <button class="btn btn-primary" onclick="openPackageCreator()"><i class="fas fa-plus me-1"></i> Nuevo Kit</button>
+                    </div>
+                </div>
+            </div>
+            <div id="packagesGrid" class="row g-4"></div>
+            <div id="noPackagesMsg" class="text-center p-5 text-muted d-none">
+                <div class="mb-3"><i class="fas fa-box-open fa-3x opacity-25"></i></div>
+                <h5 class="fw-bold text-dark">Sin paquetes</h5>
+                <p class="small">Crea agrupaciones de productos para facilitar tus ventas.</p>
+            </div>
+        </div>
+
+        <div id="configSection" class="section-content d-none animate-up">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="modern-card p-5">
+                        <div class="d-flex align-items-center mb-4 border-bottom pb-3">
+                            <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center me-3" style="width:48px; height:48px; font-size:1.2rem;"><i class="fas fa-cog"></i></div>
+                            <div>
+                                <h4 class="fw-bold mb-0">Configuración del Sistema</h4>
+                                <small class="text-muted">Personaliza los datos de tu empresa y documentos.</small>
+                            </div>
+                        </div>
+
+                        <form onsubmit="saveConfig(event)">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-muted">SISTEMA</label>
+                                <input type="text" id="confSystemName" class="form-control search-modern" placeholder="Nombre de la App (Barra superior)">
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small text-muted">EMPRESA</label>
+                                    <input type="text" id="confName" class="form-control search-modern" placeholder="Nombre Comercial">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small text-muted">COLOR DE MARCA</label>
+                                    <div class="input-group">
+                                        <input type="color" id="confColor" class="form-control form-control-color" value="#0d6efd">
+                                        <input type="text" class="form-control search-modern" placeholder="#0d6efd" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-muted">DIRECCIÓN</label>
+                                <input type="text" id="confAddress" class="form-control search-modern">
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold small text-muted">TELÉFONO</label>
+                                    <input type="text" id="confPhone" class="form-control search-modern">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold small text-muted">IVA %</label>
+                                    <input type="number" id="confTax" class="form-control search-modern">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold small text-muted">SIGUIENTE FOLIO</label>
+                                    <input type="number" id="confNextFolio" class="form-control search-modern">
+                                </div>
+                            </div>
+
+                            <!-- NUEVO: CAMPO MENSAJE INTRODUCTORIO -->
+                            <div class="mb-4 p-3 bg-light rounded-3 border">
+                                <label class="form-label fw-bold text-dark mb-2"><i class="fas fa-comment-alt me-2"></i>MENSAJE DE INTRODUCCIÓN / AGENTE</label>
+                                <textarea id="confIntroMessage" class="form-control search-modern border-0 bg-white" rows="3" placeholder="Mensaje que aparece debajo del encabezado..."></textarea>
+                            </div>
+
+                            <div class="mb-4 p-3 bg-light rounded-3 border">
+                                <label class="form-label fw-bold text-primary mb-2"><i class="fas fa-university me-2"></i>DATOS BANCARIOS / FISCALES</label>
+                                <textarea id="confFiscalData" class="form-control search-modern border-0 bg-white" rows="3" placeholder="Estos datos aparecerán en la cotización SÓLO cuando el IVA esté activado."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-muted">LOGOTIPO</label>
+                                <input type="file" id="confLogoInput" class="form-control" accept="image/*">
+                            </div>
+                            
+                            <h6 class="mt-5 mb-3 text-dark border-bottom pb-2 fw-bold">PERSONALIZACIÓN PDF</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">FUENTE GENERAL</label>
+                                    <select id="confFontFamily" class="form-select search-modern">
+                                        <option value="sans-serif">Sans Serif (Moderna)</option>
+                                        <option value="serif">Serif (Clásica)</option>
+                                        <option value="monospace">Monospace (Técnica)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">TAMAÑO TEXTO GENERAL (PX)</label>
+                                    <input type="number" id="confFontSize" class="form-control search-modern" value="14">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">TAMAÑO TÍTULO EMPRESA (PX)</label>
+                                    <input type="number" id="confCompanyTitleSize" class="form-control search-modern" value="24">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">TAMAÑO LOGO TICKET (PX)</label>
+                                    <input type="number" id="confTicketLogoSize" class="form-control search-modern" value="60">
+                                </div>
+                                <div class="col-12 mt-2"><label class="form-label fw-bold small text-primary border-bottom w-100">GALERÍA DE IMÁGENES</label></div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">FUENTE GALERÍA</label>
+                                    <select id="confGalleryFontFamily" class="form-select search-modern">
+                                        <option value="sans-serif">Sans Serif</option>
+                                        <option value="serif">Serif</option>
+                                        <option value="monospace">Monospace</option>
+                                        <option value="'Arial', sans-serif">Arial</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">TAMAÑO TÍTULO (PX)</label>
+                                    <input type="number" id="confGalleryTitleSize" class="form-control search-modern" value="18">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">TAMAÑO TEXTO (PX)</label>
+                                    <input type="number" id="confGalleryFontSize" class="form-control search-modern" value="14">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">Guardar Configuración</button>
+                        </form>
+                        
+                        <div class="mt-5 pt-4 border-top">
+                            <h6 class="fw-bold mb-3">Gestión de Datos</h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <button onclick="exportData()" class="btn btn-outline-success w-100 py-2"><i class="fas fa-download me-2"></i> Respaldar Datos</button>
+                                </div>
+                                <div class="col-6">
+                                    <button onclick="document.getElementById('importFile').click()" class="btn btn-outline-warning w-100 py-2"><i class="fas fa-upload me-2"></i> Restaurar Respaldo</button>
+                                    <input type="file" id="importFile" class="d-none" onchange="importData()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- End Container -->
+
+    <!-- MODALES -->
+    <div class="modal fade" id="previewModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Vista Previa</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body bg-light" id="previewModalBody"></div></div></div></div>
+    
+    <div class="modal fade" id="printChoiceModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-0"><h5 class="modal-title fw-bold">Seleccionar Formato</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4 pt-0"><div class="row g-3"><div class="col-6"><div class="p-3 border rounded text-center bg-light h-100 cursor-pointer" onclick="printTicket('COTIZACIÓN')"><i class="fas fa-receipt fa-2x text-primary mb-2"></i><h6 class="text-dark fw-bold">Ticket</h6><div class="small text-muted">Formato térmico</div></div></div><div class="col-6"><div class="p-3 border rounded text-center bg-light h-100 cursor-pointer" onclick="printPDF('COTIZACIÓN')"><i class="fas fa-file-pdf fa-2x text-danger mb-2"></i><h6 class="text-dark fw-bold">PDF A4</h6><div class="small text-muted">Documento completo</div></div></div><div class="col-12 text-center pt-2"><div class="small text-muted mb-2">También disponible para Nota de Venta</div><div class="btn-group w-100"><button class="btn btn-sm btn-outline-secondary" onclick="printTicket('NOTA DE VENTA')">Ticket Venta</button><button class="btn btn-sm btn-outline-secondary" onclick="printPDF('NOTA DE VENTA')">PDF Venta</button></div></div></div></div></div></div></div>
+    
+    <!-- Modal Selección Múltiple -->
+    <div class="modal fade" id="multiSelectModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold"><i class="fas fa-tasks me-2"></i>Selección Múltiple</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body bg-light"><div class="input-group mb-3 sticky-top" style="z-index: 10;"><span class="input-group-text bg-white border-end-0"><i class="fas fa-search"></i></span><input type="text" id="multiSearch" class="form-control border-start-0" placeholder="Buscar productos para agregar..." onkeyup="renderMultiSelect()"></div><div class="d-grid gap-2" id="multiSelectGrid"></div></div><div class="modal-footer"><div class="me-auto fw-bold text-muted"><span id="multiCount">0</span> seleccionados</div><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary fw-bold px-4" onclick="addSelectedItems()">Agregar Seleccionados</button></div></div></div></div>
+
+    <!-- Modales de Producto y Paquete -->
+    <div class="modal fade" id="productModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-bottom-0 pb-0"><h5 class="modal-title fw-bold text-dark">Producto</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="productForm"><input type="hidden" id="prodId"><div class="mb-3"><label class="small fw-bold text-muted">Nombre</label><input type="text" id="prodName" class="form-control search-modern" required></div><div class="row g-3 mb-3"><div class="col-6"><label class="small fw-bold text-muted">Costo</label><input type="number" id="prodCost" class="form-control search-modern" oninput="calcPrice()"></div><div class="col-6"><label class="small fw-bold text-muted">Margen %</label><input type="number" id="prodMargin" class="form-control search-modern" oninput="calcPrice()"></div></div><div class="mb-3"><label class="small fw-bold text-muted">Precio Venta</label><input type="number" id="prodPrice" class="form-control search-modern fw-bold text-primary" required></div><div class="mb-3"><label class="small fw-bold text-muted">Tipo</label><select id="prodType" class="form-select search-modern"><option>Producto</option><option>Servicio</option></select></div><div class="mb-3"><label class="small fw-bold text-muted">Descripción</label><textarea id="prodDesc" class="form-control search-modern"></textarea></div><div class="mb-3"><label class="small fw-bold text-muted">Imagen</label><input type="file" id="prodImageInput" class="form-control"><input type="hidden" id="prodImageData"></div></form></div><div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-primary w-100" onclick="saveProduct()">Guardar Producto</button></div></div></div></div>
+    
+    <div class="modal fade" id="packageModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-bottom-0 pb-0"><h5 class="modal-title fw-bold text-dark">Kit / Paquete</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="pkgId"><div class="mb-3"><label class="small fw-bold text-muted">Nombre del Kit</label><input type="text" id="pkgName" class="form-control search-modern" placeholder="Ej. Paquete de Inicio"></div><div class="input-group mb-4"><button onclick="openMultiSelectModal('package')" class="btn btn-outline-secondary" title="Selección Múltiple" data-bs-toggle="tooltip"><i class="fas fa-tasks"></i></button><select id="pkgProductSelect" class="form-select search-modern"><option>Seleccionar producto...</option></select><input type="number" id="pkgProductQty" class="form-control search-modern" value="1" style="width:80px;"><button class="btn btn-success" onclick="addItemToPackageTemp()">+</button></div><div class="bg-light rounded-3 p-3"><table class="table table-hover mb-0 align-middle"><thead class="text-muted small"><tr><th>PRODUCTO</th><th class="text-center">CANT.</th><th class="text-end">SUBTOTAL</th><th></th></tr></thead><tbody id="pkgTempBody" class="border-top-0"></tbody></table></div><div class="text-end fw-bold mt-3 fs-5">Total Sugerido: <span class="text-primary">$<span id="pkgSuggestedTotal">0.00</span></span></div></div><div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-primary w-100" onclick="savePackage()">Guardar Kit</button></div></div></div></div>
+
+    <!-- Nuevo Modal de Vista Previa de Historial -->
+    <div class="modal fade" id="historyPreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detalle de Cotización</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body bg-light" id="historyPreviewBody">
+                    <!-- Contenido inyectado por JS -->
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary fw-bold" id="btnLoadFromPreview">Cargar al Editor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CLIENTE -->
+    <div class="modal fade" id="clientModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0"><h5 class="modal-title fw-bold text-dark">Cliente</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="clientForm">
+                        <input type="hidden" id="clientIdInput">
+                        <div class="mb-3"><label class="small fw-bold text-muted">Nombre Completo / Empresa</label><input type="text" id="clientNameInput" class="form-control search-modern" required></div>
+                        <div class="mb-3"><label class="small fw-bold text-muted">Dirección</label><input type="text" id="clientAddressInput" class="form-control search-modern"></div>
+                        <div class="row g-3">
+                            <div class="col-6"><label class="small fw-bold text-muted">Contacto (Tel/Email)</label><input type="text" id="clientContactInput" class="form-control search-modern"></div>
+                            <div class="col-6"><label class="small fw-bold text-muted">RFC / ID Fiscal</label><input type="text" id="clientRfcInput" class="form-control search-modern"></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-primary w-100" onclick="saveClient()">Guardar Cliente</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SELECTOR DE CLIENTE -->
+    <div class="modal fade" id="clientSelectorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0"><h5 class="modal-title fw-bold text-dark">Seleccionar Cliente</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-0">
+                    <div class="p-3 bg-light border-bottom"><input type="text" id="clientSelectorSearch" class="form-control search-modern" placeholder="Buscar..." onkeyup="renderClientSelector()"></div>
+                    <div id="clientSelectorList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AREA IMPRESION -->
+    <div id="print-area"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let products=[], packages=[], quoteHistory=[], clients=[], currentQuoteItems=[], tempPackageItems=[], currentQuoteId=null;
+        const defaultIntro = "Estimado cliente, presentamos a su consideración la siguiente cotización de productos/servicios. Quedamos a su disposición para cualquier duda o aclaración.";
+        
+        let config={ systemName:"Cotizador Pro", companyName:"Nombre de tu Empresa", address:"", phone:"", taxRate:16, color:"#2563eb", logo:"", nextFolio:1001, fiscalData:"", fontFamily:"sans-serif", fontSize:"14px", galleryFontSize:"14", galleryTitleSize: "18", companyTitleSize: "24", ticketLogoSize: "60", introMessage: defaultIntro, galleryFontFamily: "sans-serif" };
+
+        document.addEventListener('DOMContentLoaded', () => { loadData(); applyConfig(); renderQuote(); updateSelectors(); document.getElementById('currentDate').innerText = new Date().toLocaleDateString(); });
+
+        // --- SISTEMA DE NOTIFICACIONES IOS ---
+        function showToast(msg, type='success') {
+            const c = document.getElementById('iosToastContainer');
+            const el = document.createElement('div');
+            let icon = 'fa-check-circle';
+            if(type==='error') icon='fa-times-circle';
+            if(type==='warning') icon='fa-exclamation-circle';
+            el.className = `ios-toast ${type}`;
+            el.innerHTML = `<i class="fas ${icon}"></i><span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => { el.style.animation = 'fadeOut 0.3s forwards'; setTimeout(()=>el.remove(), 300); }, 3000);
+        }
+
+        let confirmCallback = null;
+        let cancelCallback = null;
+        function showConfirm(title, msg, onYes, onNo=null, yesText="Aceptar", noText="Cancelar", isDestructive=false) {
+            document.getElementById('iosModalTitle').innerText = title;
+            document.getElementById('iosModalText').innerText = msg;
+            const actions = document.getElementById('iosModalActions');
+            actions.innerHTML = `
+                <button class="ios-btn cancel" onclick="closeIosModal(false)">${noText}</button>
+                <button class="ios-btn confirm ${isDestructive?'danger':''}" onclick="closeIosModal(true)">${yesText}</button>
+            `;
+            confirmCallback = onYes;
+            cancelCallback = onNo;
+            document.getElementById('iosModalOverlay').style.display = 'flex';
+        }
+
+        function closeIosModal(confirmed) {
+            document.getElementById('iosModalOverlay').style.display = 'none';
+            if(confirmed && confirmCallback) confirmCallback();
+            else if(!confirmed && cancelCallback) cancelCallback();
+            confirmCallback = null; cancelCallback = null;
+        }
+
+        // --- CARGA DE DATOS ---
+        function loadData() {
+            products = JSON.parse(localStorage.getItem('products') || '[]');
+            packages = JSON.parse(localStorage.getItem('packages') || '[]');
+            quoteHistory = JSON.parse(localStorage.getItem('quoteHistory') || '[]');
+            clients = JSON.parse(localStorage.getItem('clients') || '[]');
+            const conf = localStorage.getItem('config');
+            if(conf) config = {...config, ...JSON.parse(conf)};
+        }
+        function saveData() {
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('packages', JSON.stringify(packages));
+            localStorage.setItem('quoteHistory', JSON.stringify(quoteHistory));
+            localStorage.setItem('clients', JSON.stringify(clients));
+            localStorage.setItem('config', JSON.stringify(config));
+            updateSelectors();
+        }
+
+        // --- CLIENTES (CRM) ---
+        function openClientModal() { document.getElementById('clientForm').reset(); document.getElementById('clientIdInput').value=''; new bootstrap.Modal(document.getElementById('clientModal')).show(); }
+        function saveClient() {
+            const id = document.getElementById('clientIdInput').value;
+            const name = document.getElementById('clientNameInput').value;
+            if(!name) return showToast("Nombre obligatorio", "error");
+            const client = {
+                id: id ? parseInt(id) : Date.now(),
+                name: name,
+                address: document.getElementById('clientAddressInput').value,
+                contact: document.getElementById('clientContactInput').value,
+                rfc: document.getElementById('clientRfcInput').value
+            };
+            if(id) { const idx = clients.findIndex(c => c.id == id); if(idx !== -1) clients[idx] = client; }
+            else clients.push(client);
+            saveData(); renderClients();
+            bootstrap.Modal.getInstance(document.getElementById('clientModal')).hide();
+            showToast("Cliente guardado");
+        }
+        function renderClients() {
+            const grid = document.getElementById('clientsGrid');
+            const search = document.getElementById('searchClient').value.toLowerCase();
+            grid.innerHTML = '';
+            const filtered = clients.filter(c => c.name.toLowerCase().includes(search));
+            
+            if(filtered.length === 0) { document.getElementById('noClientsMsg').classList.remove('d-none'); return; }
+            document.getElementById('noClientsMsg').classList.add('d-none');
+
+            filtered.forEach(c => {
+                grid.innerHTML += `
+                <div class="col stagger-item">
+                    <div class="modern-card p-3 h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="client-avatar">${c.name.charAt(0).toUpperCase()}</div>
+                            <div><h6 class="fw-bold mb-0 text-dark">${c.name}</h6><small class="text-muted">${c.contact || 'Sin contacto'}</small></div>
+                        </div>
+                        <div class="small text-muted mb-3"><i class="fas fa-map-marker-alt me-1"></i> ${c.address || 'Sin dirección'}</div>
+                        <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                            <button class="btn btn-sm btn-light text-primary flex-grow-1" onclick="loadClientToQuote(${c.id})"><i class="fas fa-file-invoice me-1"></i> Cotizar</button>
+                            <button class="btn btn-sm btn-light text-secondary" onclick="editClient(${c.id})"><i class="fas fa-pen"></i></button>
+                            <button class="btn btn-sm btn-light text-danger" onclick="deleteClient(${c.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
+        function editClient(id) {
+            const c = clients.find(x => x.id == id);
+            document.getElementById('clientIdInput').value = c.id;
+            document.getElementById('clientNameInput').value = c.name;
+            document.getElementById('clientAddressInput').value = c.address;
+            document.getElementById('clientContactInput').value = c.contact;
+            document.getElementById('clientRfcInput').value = c.rfc;
+            new bootstrap.Modal(document.getElementById('clientModal')).show();
+        }
+        function deleteClient(id) {
+            showConfirm("Eliminar Cliente", "¿Seguro que desea eliminar a este cliente?", () => {
+                clients = clients.filter(c => c.id !== id); saveData(); renderClients(); showToast("Cliente eliminado");
+            }, null, "Eliminar", "Cancelar", true);
+        }
+        function loadClientToQuote(id) {
+            const c = clients.find(x => x.id == id);
+            if(c) {
+                document.getElementById('clientName').value = c.name;
+                document.getElementById('clientAddress').value = c.address;
+                document.getElementById('clientContact').value = c.contact;
+                document.getElementById('clientId').value = c.rfc;
+                showSection('quoteSection');
+                showToast("Cliente cargado a cotización");
+            }
+        }
+        
+        // --- SELECTOR DE CLIENTE EN COTIZADOR ---
+        function openClientSelectorModal() { renderClientSelector(); new bootstrap.Modal(document.getElementById('clientSelectorModal')).show(); }
+        function renderClientSelector() {
+            const list = document.getElementById('clientSelectorList');
+            const search = document.getElementById('clientSelectorSearch').value.toLowerCase();
+            list.innerHTML = '';
+            clients.filter(c => c.name.toLowerCase().includes(search)).forEach(c => {
+                list.innerHTML += `
+                <div class="client-list-item" onclick="selectClientFromModal(${c.id})">
+                    <div class="d-flex align-items-center">
+                        <div class="client-avatar" style="width:32px;height:32px;font-size:0.9rem;">${c.name.charAt(0).toUpperCase()}</div>
+                        <div><div class="fw-bold text-dark small">${c.name}</div><div class="small text-muted" style="font-size:0.75rem;">${c.contact || ''}</div></div>
+                    </div>
+                    <i class="fas fa-chevron-right text-muted small"></i>
+                </div>`;
+            });
+        }
+        function selectClientFromModal(id) {
+            loadClientToQuote(id);
+            bootstrap.Modal.getInstance(document.getElementById('clientSelectorModal')).hide();
+        }
+
+        // --- CORE COTIZADOR ---
+        function addToQuoteFromSelector(type) {
+            let itemToAdd = null;
+            if(type === 'product'){
+                const id = document.getElementById('productSelector').value;
+                const p = products.find(x => x.id == id);
+                if(p) itemToAdd = {name: p.name, qty: 1, price: p.price, desc: p.desc, image: p.image};
+            } else {
+                const id = document.getElementById('packageSelector').value;
+                const k = packages.find(x => x.id == id);
+                if(k) {
+                    k.items.forEach(ki => {
+                        const op = products.find(x => x.id == ki.id);
+                        currentQuoteItems.push({uid: Date.now()+Math.random(), name: ki.name, qty: ki.qty, price: op?op.price:ki.price, desc: op?op.desc:'', image: op?op.image:null});
+                    });
+                    renderQuote(); return;
+                }
+            }
+            if(itemToAdd) { currentQuoteItems.push({...itemToAdd, uid: Date.now()}); renderQuote(); }
+        }
+
+        function renderQuote() {
+            const tbody = document.getElementById('quoteBody'); tbody.innerHTML = ''; let subtotal = 0;
+            currentQuoteItems.forEach((item, idx) => {
+                const total = item.qty * item.price; subtotal += total;
+                tbody.innerHTML += `<tr><td><input type="text" class="doc-input fw-bold" value="${item.name}" onchange="updateItem(${idx}, 'name', this.value)"><textarea class="doc-input small text-muted" onchange="updateItem(${idx}, 'desc', this.value)" rows="1">${item.desc||''}</textarea></td><td class="text-center"><input type="number" class="doc-input text-center" value="${item.qty}" onchange="updateItem(${idx}, 'qty', this.value)"></td><td class="text-end"><input type="number" class="doc-input text-end" value="${item.price}" onchange="updateItem(${idx}, 'price', this.value)"></td><td class="text-end fw-bold">$${total.toFixed(2)}</td><td class="no-print"><i class="fas fa-times text-danger cursor-pointer" onclick="removeItem(${idx})"></i></td></tr>`;
+            });
+            const taxOn = document.getElementById('taxCheck').checked;
+            const taxVal = taxOn ? (subtotal * (config.taxRate/100)) : 0;
+            document.getElementById('quoteSubtotal').innerText = '$' + subtotal.toFixed(2);
+            document.getElementById('quoteTax').innerText = '$' + taxVal.toFixed(2);
+            document.getElementById('quoteTotal').innerText = '$' + (subtotal + taxVal).toFixed(2);
+            document.getElementById('taxRateDisplay').innerText = taxOn ? config.taxRate : 0;
+            const notesLabel = document.getElementById('notesLabel');
+            if(notesLabel) notesLabel.innerText = taxOn ? "NOTAS ADICIONALES (Se añadirán datos fiscales)" : "TÉRMINOS Y CONDICIONES";
+        }
+
+        function updateItem(idx, field, val) { if(field==='qty'||field==='price') val=parseFloat(val)||0; currentQuoteItems[idx][field]=val; renderQuote(); }
+        function removeItem(idx) { currentQuoteItems.splice(idx, 1); renderQuote(); }
+        
+        function clearQuote() {
+            showConfirm("Limpiar Cotización", "¿Desea borrar todos los items y datos del cliente?", () => {
+                setTimeout(() => {
+                    showConfirm("Gestión de Folio", "¿Desea incrementar el número de folio automáticamente para la siguiente cotización?",
+                    () => {
+                        config.nextFolio++; saveData(); applyConfig();
+                        resetQuoteData();
+                        showToast("Cotización limpiada y folio incrementado");
+                    },
+                    () => {
+                        resetQuoteData();
+                        showToast("Cotización limpiada");
+                    }, "Sí, Incrementar", "No, Mantener");
+                }, 300);
+            }, null, "Limpiar Todo", "Cancelar", true);
+        }
+        function resetQuoteData() {
+             currentQuoteItems=[]; currentQuoteId=null;
+             document.getElementById('clientName').value='';
+             document.getElementById('clientId').value='';
+             document.getElementById('clientAddress').value='';
+             document.getElementById('clientContact').value='';
+             document.getElementById('quoteNotes').value='';
+             renderQuote();
+        }
+
+        // --- SELECCION MULTIPLE ---
+        let selectedMultiIds = new Set();
+        let multiSelectTarget = 'quote';
+        function openMultiSelectModal(target) {
+            multiSelectTarget = target; selectedMultiIds.clear(); renderMultiSelect();
+            new bootstrap.Modal(document.getElementById('multiSelectModal')).show();
+        }
+        function renderMultiSelect() {
+            const grid = document.getElementById('multiSelectGrid'); const search = document.getElementById('multiSearch').value.toLowerCase();
+            const countSpan = document.getElementById('multiCount'); grid.innerHTML = '';
+            products.filter(p => p.name.toLowerCase().includes(search)).forEach(p => {
+                const isSelected = selectedMultiIds.has(p.id);
+                grid.innerHTML += `<div class="card multi-item ${isSelected ? 'selected' : ''}" onclick="toggleMultiSelect(${p.id})"><div class="card-body p-2 d-flex align-items-center"><div class="form-check m-0"><input class="form-check-input" type="checkbox" ${isSelected ? 'checked' : ''} style="pointer-events: none;"></div><div class="ms-3 flex-grow-1"><div class="fw-bold text-dark">${p.name}</div><div class="small text-muted">$${p.price.toFixed(2)}</div></div>${p.image ? `<img src="${p.image}" class="rounded" style="width:40px; height:40px; object-fit:cover;">` : '<i class="fas fa-box text-muted fs-4"></i>'}</div></div>`;
+            });
+            countSpan.innerText = selectedMultiIds.size;
+        }
+        function toggleMultiSelect(id) { if (selectedMultiIds.has(id)) selectedMultiIds.delete(id); else selectedMultiIds.add(id); renderMultiSelect(); }
+        function addSelectedItems() {
+            if(selectedMultiIds.size === 0) return showToast("Seleccione al menos un producto", "warning");
+            selectedMultiIds.forEach(id => {
+                const p = products.find(x => x.id == id);
+                if(p) {
+                    if (multiSelectTarget === 'quote') currentQuoteItems.push({uid: Date.now()+Math.random(), name: p.name, qty: 1, price: p.price, desc: p.desc, image: p.image});
+                    else if (multiSelectTarget === 'package') { const ex = tempPackageItems.find(i => i.id == p.id); if(ex) ex.qty += 1; else tempPackageItems.push({id:p.id, name:p.name, price:p.price, qty:1, image: p.image}); }
+                }
+            });
+            if (multiSelectTarget === 'quote') renderQuote(); else if (multiSelectTarget === 'package') renderPkgTemp();
+            bootstrap.Modal.getInstance(document.getElementById('multiSelectModal')).hide();
+            showToast("Productos agregados");
+        }
+
+        // --- PRODUCTOS ---
+        function openProductModal() { prepareProductModal(); new bootstrap.Modal(document.getElementById('productModal')).show(); }
+        function saveProduct() {
+            const id=document.getElementById('prodId').value, name=document.getElementById('prodName').value, price=parseFloat(document.getElementById('prodPrice').value), cost=parseFloat(document.getElementById('prodCost').value)||0, margin=parseFloat(document.getElementById('prodMargin').value)||0, type=document.getElementById('prodType').value, desc=document.getElementById('prodDesc').value, file=document.getElementById('prodImageInput');
+            if(!name) return showToast("Falta el nombre del producto", "error");
+            const finish=(img)=>{ if(id){ const idx=products.findIndex(p=>p.id==id); if(idx!==-1) products[idx]={id:parseInt(id),name,price,cost,margin,type,desc,image:img||products[idx].image}; } else { products.push({id:Date.now(),name,price,cost,margin,type,desc,image:img}); } saveData(); renderProducts(); bootstrap.Modal.getInstance(document.getElementById('productModal')).hide(); showToast("Producto guardado"); };
+            if(file.files[0]) resizeImage(file.files[0], 300, finish); else finish(null);
+        }
+        function renderProducts() {
+            const grid=document.getElementById('productsGrid'), search=document.getElementById('searchProduct').value.toLowerCase(); grid.innerHTML='';
+            products.filter(p=>p.name.toLowerCase().includes(search)).forEach((p, index) => {
+                const typeClass = p.type === 'Servicio' ? 'bg-primary text-white' : 'bg-dark text-white';
+                grid.innerHTML += `
+                <div class="col stagger-item">
+                    <div class="modern-card h-100 position-relative">
+                        <span class="type-badge ${typeClass}">${p.type}</span>
+                        <div class="card-img-wrapper">
+                            ${p.image ? `<img src="${p.image}" class="card-img-top">`:`<i class="fas fa-box fa-3x text-secondary opacity-25"></i>`}
+                        </div>
+                        <div class="status-badge">$${parseFloat(p.price).toFixed(2)}</div>
+                        <div class="card-body p-3 pb-5">
+                            <h6 class="fw-bold text-dark mb-1 text-truncate">${p.name}</h6>
+                            <p class="small text-muted text-truncate mb-0">${p.desc || 'Sin descripción'}</p>
+                        </div>
+                        <div class="card-actions-overlay">
+                            <button class="btn btn-light text-primary flex-grow-1" onclick="editProduct(${p.id})"><i class="fas fa-edit me-1"></i> Editar</button>
+                            <button class="btn btn-light text-danger" onclick="delProduct(${p.id})"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
+        function editProduct(id){const p=products.find(x=>x.id==id); document.getElementById('prodId').value=p.id; document.getElementById('prodName').value=p.name; document.getElementById('prodPrice').value=p.price; document.getElementById('prodCost').value=p.cost||0; document.getElementById('prodMargin').value=p.margin||0; document.getElementById('prodDesc').value=p.desc; document.getElementById('prodImageInput').value=''; new bootstrap.Modal(document.getElementById('productModal')).show();}
+        function delProduct(id){
+            showConfirm("Eliminar Producto", "¿Está seguro de eliminar este producto del inventario?", () => {
+                products=products.filter(p=>p.id!==id); saveData(); renderProducts(); showToast("Producto eliminado");
+            }, null, "Eliminar", "Cancelar", true);
+        }
+        function calcPrice(){const c=parseFloat(document.getElementById('prodCost').value)||0, m=parseFloat(document.getElementById('prodMargin').value)||0; if(c>0) document.getElementById('prodPrice').value=(c+(c*(m/100))).toFixed(2);}
+        function prepareProductModal() { document.getElementById('productForm').reset(); document.getElementById('prodId').value=''; document.getElementById('prodImageData').value=''; }
+        
+        // --- PAQUETES ---
+        function savePackage(){
+            const id=document.getElementById('pkgId').value, name=document.getElementById('pkgName').value;
+            if(!name || tempPackageItems.length===0) return showToast("Ingrese nombre y productos", "warning");
+            const obj={id:id?parseInt(id):Date.now(), name, items:JSON.parse(JSON.stringify(tempPackageItems))};
+            if(id){ const idx=packages.findIndex(p=>p.id==id); packages[idx]=obj; } else packages.push(obj);
+            saveData(); renderPackages(); bootstrap.Modal.getInstance(document.getElementById('packageModal')).hide(); showToast("Kit guardado");
+        }
+        function addItemToPackageTemp(){
+            const id=document.getElementById('pkgProductSelect').value, qty=parseInt(document.getElementById('pkgProductQty').value)||1, p=products.find(x=>x.id==id);
+            if(p){ const ex=tempPackageItems.find(i=>i.id==p.id); if(ex) ex.qty+=qty; else tempPackageItems.push({id:p.id,name:p.name,price:p.price,qty:qty,image:p.image}); renderPkgTemp(); }
+        }
+        function renderPkgTemp(){
+            const b=document.getElementById('pkgTempBody'); b.innerHTML=''; let t=0;
+            tempPackageItems.forEach((i,x)=>{ const s=i.price*i.qty; t+=s; b.innerHTML+=`<tr><td><div class="d-flex align-items-center">${i.image ? `<img src="${i.image}" class="rounded me-2" style="width:30px; height:30px; object-fit:cover;">` : '<i class="fas fa-box text-muted me-2"></i>'}<span class="fw-bold text-dark">${i.name}</span></div></td><td class="text-center"><span class="badge bg-light text-dark border px-2 py-1">${i.qty}</span></td><td class="text-end fw-bold text-secondary">$${s.toFixed(2)}</td><td class="text-end"><button class="btn btn-sm btn-link text-danger p-0" onclick="tempPackageItems.splice(${x},1);renderPkgTemp()"><i class="fas fa-times"></i></button></td></tr>`;});
+            document.getElementById('pkgSuggestedTotal').innerText=t.toFixed(2);
+        }
+        function renderPackages(){
+            const grid=document.getElementById('packagesGrid'), search=document.getElementById('searchPackage').value.toLowerCase(); grid.innerHTML='';
+            packages.filter(p=>p.name.toLowerCase().includes(search)).forEach((p, index) => {
+                const total=p.items.reduce((s,i)=>s+(i.price*i.qty),0);
+                let previewHtml = '';
+                const displayItems = p.items.slice(0, 3);
+                const remaining = p.items.length - 3;
+                displayItems.forEach(i => { previewHtml += `<div class="kit-item-row"><span class="text-truncate">${i.name}</span><span class="fw-bold">x${i.qty}</span></div>`; });
+                if (remaining > 0) { previewHtml += `<div class="text-end small text-muted mt-1">+ ${remaining} más...</div>`; }
+
+                grid.innerHTML+=`
+                <div class="col-md-6 col-lg-4 stagger-item">
+                    <div class="modern-card p-4 d-flex flex-column h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="package-icon me-3"><i class="fas fa-box-open"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">${p.name}</h6>
+                                <div class="small text-muted">${p.items.length} Artículos</div>
+                            </div>
+                        </div>
+                        
+                        <div class="kit-items-preview flex-grow-1 bg-light rounded p-3 mb-3">
+                            ${previewHtml}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-end mt-auto pt-2 border-top">
+                            <div>
+                                <span class="d-block small text-muted">Precio Total</span>
+                                <span class="kit-total-price">$${total.toFixed(2)}</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-light text-primary btn-sm" onclick="editPackage(${p.id})"><i class="fas fa-pen"></i></button> 
+                                <button class="btn btn-light text-danger btn-sm" onclick="delPackage(${p.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            if(packages.length === 0) document.getElementById('noPackagesMsg').classList.remove('d-none'); else document.getElementById('noPackagesMsg').classList.add('d-none');
+        }
+        function editPackage(id){const p=packages.find(x=>x.id==id); document.getElementById('pkgId').value=p.id; document.getElementById('pkgName').value=p.name; tempPackageItems=JSON.parse(JSON.stringify(p.items)); renderPkgTemp(); new bootstrap.Modal(document.getElementById('packageModal')).show();}
+        function delPackage(id){
+            showConfirm("Eliminar Kit", "¿Está seguro de eliminar este paquete?", () => {
+                packages=packages.filter(p=>p.id!==id); saveData(); renderPackages(); showToast("Kit eliminado");
+            }, null, "Eliminar", "Cancelar", true);
+        }
+        function openPackageCreator(){document.getElementById('pkgId').value=''; document.getElementById('pkgName').value=''; tempPackageItems=[]; renderPkgTemp(); new bootstrap.Modal(document.getElementById('packageModal')).show();}
+
+        // --- IMPRESION ---
+        function generateStaticHTML(docType) {
+            const clientName = document.getElementById('clientName').value;
+            const clientId = document.getElementById('clientId').value;
+            const clientAddress = document.getElementById('clientAddress').value;
+            const clientContact = document.getElementById('clientContact').value;
+            const notes = document.getElementById('quoteNotes').value;
+            const folio = document.getElementById('quoteFolio').innerText;
+            const date = document.getElementById('currentDate').innerText;
+            const subtotal = document.getElementById('quoteSubtotal').innerText;
+            const tax = document.getElementById('quoteTax').innerText;
+            const total = document.getElementById('quoteTotal').innerText;
+            const isTaxApplied = document.getElementById('taxCheck').checked;
+            const taxRateText = isTaxApplied ? config.taxRate : 0;
+            let rowsHtml = '';
+            currentQuoteItems.forEach(item => { rowsHtml += `<tr><td><strong>${item.name}</strong><br><small class="text-muted">${item.desc}</small></td><td class="text-center">${item.qty}</td><td class="text-end">$${item.price.toFixed(2)}</td><td class="text-end fw-bold">$${(item.qty * item.price).toFixed(2)}</td></tr>`; });
+            let finalNotes = notes;
+            if (isTaxApplied && config.fiscalData) { finalNotes += `<br><br><strong>DATOS BANCARIOS:</strong><br>${config.fiscalData.replace(/\n/g, '<br>')}`; }
+            let html = `<div class="invoice-box"><div class="doc-header-row"><div class="header-col-logo">${config.logo ? `<img src="${config.logo}" style="max-height:80px">` : ''}</div><div class="header-col-company doc-company-info"><h2>${config.companyName}</h2><div class="small text-muted mt-1">${config.address}</div><div class="small text-muted">${config.phone}</div></div><div class="header-col-meta doc-meta-box"><div class="doc-meta-title">${docType}</div><div class="doc-meta-data"><strong>Folio:</strong> <span class="text-danger fw-bold">${folio}</span><br><strong>Fecha:</strong> ${date}</div></div></div><div class="doc-intro-box">${config.introMessage ? config.introMessage : ''}</div><div class="doc-client-section"><div class="row"><div class="col-8"><div class="doc-section-title">INFORMACIÓN DEL CLIENTE</div><div class="fs-5 fw-bold">${clientName}</div><div class="small">${clientAddress}</div><div class="small">${clientContact}</div></div><div class="col-4 text-end"><div class="doc-section-title">RFC / ID</div><div class="fw-bold">${clientId}</div></div></div></div><table class="doc-table"><thead><tr><th>Descripción</th><th class="text-center">Cant</th><th class="text-end">Precio</th><th class="text-end">Importe</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="doc-footer-row"><div class="doc-notes-col"><div class="doc-section-title">${isTaxApplied ? "NOTAS ADICIONALES (Se añadirán datos fiscales)" : "TÉRMINOS Y CONDICIONES"}</div><p class="small text-secondary" style="white-space: pre-wrap;">${finalNotes}</p></div><div class="doc-totals-col"><table class="doc-totals-table"><tr><td class="total-label">Subtotal:</td><td class="total-value">${subtotal}</td></tr><tr><td class="total-label">IVA (${taxRateText}%):</td><td class="total-value">${tax}</td></tr><tr class="total-final-row"><td class="total-label text-white">TOTAL:</td><td class="total-value text-white">${total}</td></tr></table></div></div><div class="text-center mt-5 pt-3 border-top text-muted small"><p>Gracias por su preferencia.</p></div></div>`;
+            if(document.getElementById('galleryCheck').checked) {
+                const uniqueItems = []; const seen = new Set();
+                currentQuoteItems.forEach(i=>{ if(i.image && !seen.has(i.name)){ seen.add(i.name); uniqueItems.push(i); }});
+                for(let i=0; i<uniqueItems.length; i+=2) {
+                    const item1 = uniqueItems[i], item2 = uniqueItems[i+1];
+                    html += `<div class="invoice-box" style="page-break-before:always; display:flex; flex-direction:column; justify-content:flex-start;"><div class="text-center mb-4 pb-2 border-bottom"><h4 class="text-secondary fw-bold">FICHA TÉCNICA DE PRODUCTOS</h4></div><div class="gallery-card-sheet"><div class="gallery-card-header">${item1.name}</div><div class="gallery-card-body"><img src="${item1.image}" class="gallery-card-img">${item1.desc ? `<div class="gallery-card-desc">${item1.desc}</div>` : ''}</div></div>${item2 ? `<div class="gallery-card-sheet"><div class="gallery-card-header">${item2.name}</div><div class="gallery-card-body"><img src="${item2.image}" class="gallery-card-img">${item2.desc ? `<div class="gallery-card-desc">${item2.desc}</div>` : ''}</div></div>` : ''}<div class="gallery-footer">Página ${Math.floor(i / 2) + 2}</div></div>`;
+                }
+            }
+            return html;
+        }
+
+        function generateTicket(docType) {
+            const clientName = document.getElementById('clientName').value || 'Cliente';
+            const total = document.getElementById('quoteTotal').innerText;
+            const folio = document.getElementById('quoteFolio').innerText;
+            const taxActive = document.getElementById('taxCheck').checked;
+            const notes = document.getElementById('quoteNotes').value;
+            const subtotal = document.getElementById('quoteSubtotal').innerText;
+            const tax = document.getElementById('quoteTax').innerText;
+            let rows = ''; currentQuoteItems.forEach(i => rows+=`<tr><td>${i.qty} x ${i.name}</td><td class="text-end">$${(i.price*i.qty).toFixed(2)}</td></tr>`);
+            let ticketFooterInfo = ""; if(taxActive) { if(config.fiscalData) ticketFooterInfo = `<div class="ticket-divider"></div><div style="font-size:10px;"><strong>DATOS BANCARIOS:</strong><br>${config.fiscalData.replace(/\n/g, '<br>')}</div>`; } else { if(notes) ticketFooterInfo = `<div class="ticket-divider"></div><div style="font-size:10px;"><strong>TÉRMINOS:</strong><br>${notes.replace(/\n/g, '<br>')}</div>`; }
+            let totalsBlock = `<table style="width:100%; font-size:12px; margin-top:5px;"><tr><td>Subtotal:</td><td style="text-align:right">${subtotal}</td></tr>`;
+            if(taxActive) totalsBlock += `<tr><td>IVA (${config.taxRate}%):</td><td style="text-align:right">${tax}</td></tr>`; totalsBlock += `</table>`;
+            return `<div class="ticket-box"><div class="ticket-header">${config.logo ? `<img src="${config.logo}" class="ticket-logo" style="max-width: ${config.ticketLogoSize}px; margin-bottom: 5px;">` : ''}<h5 class="m-0">${config.companyName}</h5><div class="small">${config.address}<br>${config.phone}</div><div class="ticket-divider"></div><strong>${docType}</strong><br>Folio: ${folio}<br>${new Date().toLocaleString()}</div><div class="small mb-2">Cliente: ${clientName}</div><table class="ticket-table"><tbody>${rows}</tbody></table><div class="ticket-divider"></div>${totalsBlock}<div class="ticket-total">TOTAL: ${total}</div>${ticketFooterInfo}<div class="ticket-footer small mt-3">Gracias por su compra</div></div>`;
+        }
+
+        // --- UTILS & INIT ---
+        function openPrintChoiceModal() { new bootstrap.Modal(document.getElementById('printChoiceModal')).show(); }
+        function openPreviewModal() { document.getElementById('previewModalBody').innerHTML = `<div class="static-doc p-3 d-flex flex-column align-items-center bg-secondary">${generateStaticHTML("COTIZACIÓN")}</div>`; new bootstrap.Modal(document.getElementById('previewModal')).show(); }
+        function printPDF(type) { document.body.classList.remove('print-ticket'); document.getElementById('print-area').innerHTML = generateStaticHTML(type); bootstrap.Modal.getInstance(document.getElementById('printChoiceModal')).hide(); setTimeout(window.print, 500); }
+        function printTicket(type) { document.body.classList.add('print-ticket'); document.getElementById('print-area').innerHTML = generateTicket(type); bootstrap.Modal.getInstance(document.getElementById('printChoiceModal')).hide(); setTimeout(() => { window.print(); document.body.classList.remove('print-ticket'); }, 500); }
+        
+        function saveQuoteToHistory() {
+             const client = document.getElementById('clientName').value; if(!client) return showToast("Ingrese nombre del cliente", "warning");
+             const total = parseFloat(document.getElementById('quoteTotal').innerText.replace('$',''));
+             const obj = { id: Date.now(), folio: config.nextFolio, date: new Date().toLocaleDateString(), client: {name:client, id:document.getElementById('clientId').value, address:document.getElementById('clientAddress').value, contact:document.getElementById('clientContact').value}, total, items: JSON.parse(JSON.stringify(currentQuoteItems)), notes: document.getElementById('quoteNotes').value };
+             quoteHistory.unshift(obj); saveData(); renderHistory(); showToast("Guardado en historial");
+        }
+        
+        let historyModalInstance = null; // Variable global para la instancia
+
+        function loadQuoteFromHistory(id) { 
+            const q = quoteHistory.find(x=>x.id==id); 
+            if(q) {
+                // Eliminar el confirm aquí, ya que el usuario ya decidió cargar desde el modal de vista previa
+                currentQuoteItems = JSON.parse(JSON.stringify(q.items)); 
+                document.getElementById('clientName').value = q.client.name; 
+                document.getElementById('clientId').value = q.client.id||''; 
+                document.getElementById('clientAddress').value = q.client.address||''; 
+                document.getElementById('clientContact').value = q.client.contact||''; 
+                document.getElementById('quoteNotes').value = q.notes || ''; 
+                document.getElementById('quoteFolio').innerText = '#'+q.folio; 
+                renderQuote(); 
+                showSection('quoteSection');
+                showToast("Cotización cargada");
+            } 
+        }
+        
+        // Nueva función para previsualizar cotización del historial
+        function previewHistoryQuote(id) {
+            const q = quoteHistory.find(x => x.id == id);
+            if (!q) return;
+
+            // Generar HTML del detalle
+            let itemsHtml = '';
+            q.items.forEach(item => {
+                itemsHtml += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td class="text-center">${item.qty}</td>
+                        <td class="text-end">$${item.price.toFixed(2)}</td>
+                        <td class="text-end fw-bold">$${(item.qty * item.price).toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            const content = `
+                <div class="p-3">
+                    <div class="row mb-3 border-bottom pb-2">
+                        <div class="col-6">
+                            <h5 class="fw-bold mb-0">Folio: <span class="text-danger">#${q.folio}</span></h5>
+                            <small class="text-muted">${q.date}</small>
+                        </div>
+                        <div class="col-6 text-end">
+                            <h5 class="fw-bold mb-0 text-primary">$${q.total.toFixed(2)}</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 bg-white p-3 rounded border">
+                        <h6 class="fw-bold small text-muted text-uppercase mb-2">Cliente</h6>
+                        <div class="fw-bold">${q.client.name}</div>
+                        <div class="small text-muted">${q.client.contact || ''}</div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless align-middle mb-0">
+                            <thead class="text-muted small border-bottom">
+                                <tr><th>Producto</th><th class="text-center">Cant</th><th class="text-end">Precio</th><th class="text-end">Total</th></tr>
+                            </thead>
+                            <tbody>${itemsHtml}</tbody>
+                        </table>
+                    </div>
+                    
+                    ${q.notes ? `<div class="mt-3 small text-muted bg-light p-2 rounded"><strong>Notas:</strong> ${q.notes}</div>` : ''}
+                </div>
+            `;
+
+            document.getElementById('historyPreviewBody').innerHTML = content;
+            
+            // Usar getOrCreateInstance para gestionar la instancia correctamente
+            const modalEl = document.getElementById('historyPreviewModal');
+            historyModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            
+            // Configurar botón Cargar
+            const loadBtn = document.getElementById('btnLoadFromPreview');
+            loadBtn.onclick = function() {
+                // Ocultar primero para mejor UX
+                if(historyModalInstance) historyModalInstance.hide();
+                
+                // Pequeño timeout para permitir que la animación de cierre empiece antes de cambiar de sección
+                setTimeout(() => {
+                    loadQuoteFromHistory(id);
+                }, 150);
+            };
+
+            historyModalInstance.show();
+        }
+
+        function deleteQuoteFromHistory(id) { 
+            showConfirm("Borrar Historial", "¿Eliminar esta cotización del historial?", () => {
+                quoteHistory = quoteHistory.filter(x=>x.id!=id); saveData(); renderHistory(); showToast("Eliminado del historial");
+            }, null, "Eliminar", "Cancelar", true);
+        }
+        function renderHistory() {
+            const grid = document.getElementById('historyGrid'); grid.innerHTML=''; const search = document.getElementById('searchHistory').value.toLowerCase();
+            quoteHistory.filter(q=>q.client.name.toLowerCase().includes(search) || q.folio.toString().includes(search)).forEach(q => { 
+                grid.innerHTML += `
+                <div class="col-md-6 col-lg-4 stagger-item">
+                    <div class="modern-card p-4">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="badge bg-light text-dark border">#${q.folio}</span>
+                            <small class="text-muted">${q.date}</small>
+                        </div>
+                        <h5 class="fw-bold mb-1 text-dark">${q.client.name}</h5>
+                        <div class="text-primary h4 fw-bold mb-3">$${q.total.toFixed(2)}</div>
+                        <div class="d-flex gap-2 pt-2 border-top">
+                            <button class="btn btn-sm btn-light text-primary flex-grow-1" onclick="previewHistoryQuote(${q.id})"><i class="fas fa-eye me-1"></i> Ver Detalle</button>
+                            <button class="btn btn-sm btn-light text-danger" onclick="deleteQuoteFromHistory(${q.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`; 
+            });
+            if(quoteHistory.length===0) document.getElementById('emptyHistoryMsg').classList.remove('d-none'); else document.getElementById('emptyHistoryMsg').classList.add('d-none');
+        }
+
+        function exportData(){const d={products,packages,config,quoteHistory}; const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(d)); a.download="backup.json"; document.body.appendChild(a); a.click(); a.remove(); showToast("Respaldo descargado"); }
+        function importData(){const f=document.getElementById('importFile').files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ const d=JSON.parse(e.target.result); products=d.products; packages=d.packages; config=d.config; quoteHistory=d.quoteHistory||[]; saveData(); location.reload(); }; r.readAsText(f);}
+        function resizeImage(file, max, cb) { const r = new FileReader(); r.onload=e=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'), ctx=c.getContext('2d'), s=max/img.width; c.width=max; c.height=img.height*s; ctx.drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',0.7)); }; img.src=e.target.result; }; r.readAsDataURL(file); }
+        function applyConfig() {
+            document.documentElement.style.setProperty('--brand-color', config.color);
+            document.documentElement.style.setProperty('--header-bg', config.color);
+            document.documentElement.style.setProperty('--pdf-font-family', config.fontFamily);
+            document.documentElement.style.setProperty('--pdf-font-size', config.fontSize + 'px');
+            document.documentElement.style.setProperty('--company-title-size', config.companyTitleSize + 'px');
+            document.documentElement.style.setProperty('--gallery-text-size', config.galleryFontSize + 'px');
+            document.documentElement.style.setProperty('--gallery-title-size', config.galleryTitleSize + 'px'); 
+            document.documentElement.style.setProperty('--gallery-font-family', config.galleryFontFamily);
+            document.getElementById('navbarBrandText').innerHTML = `<span class="bg-primary text-white rounded-3 p-2 me-2 shadow-sm d-flex align-items-center justify-content-center" style="width:36px; height:36px;"><i class="fas fa-cube fa-sm"></i></span><span class="brand-animated-text">${config.systemName}</span>`;
+            document.getElementById('printCompanyName').innerText = config.companyName;
+            document.getElementById('printCompanyAddress').innerText = config.address;
+            document.getElementById('printCompanyPhone').innerText = config.phone;
+            document.getElementById('taxRateDisplay').innerText = config.taxRate;
+            if(!currentQuoteId) document.getElementById('quoteFolio').innerText = '#'+config.nextFolio;
+            if(config.logo) { document.getElementById('printCompanyLogo').src = config.logo; document.getElementById('printCompanyLogo').style.display = 'block'; } else document.getElementById('printCompanyLogo').style.display = 'none';
+            document.getElementById('confSystemName').value = config.systemName;
+            document.getElementById('confName').value = config.companyName;
+            document.getElementById('confAddress').value = config.address;
+            document.getElementById('confPhone').value = config.phone;
+            document.getElementById('confColor').value = config.color;
+            document.getElementById('confTax').value = config.taxRate;
+            document.getElementById('confNextFolio').value = config.nextFolio;
+            document.getElementById('confFiscalData').value = config.fiscalData;
+            document.getElementById('confIntroMessage').value = config.introMessage;
+            document.getElementById('confFontFamily').value = config.fontFamily;
+            document.getElementById('confFontSize').value = config.fontSize;
+            document.getElementById('confCompanyTitleSize').value = config.companyTitleSize;
+            document.getElementById('confGalleryFontSize').value = config.galleryFontSize;
+            document.getElementById('confGalleryTitleSize').value = config.galleryTitleSize;
+            document.getElementById('confTicketLogoSize').value = config.ticketLogoSize;
+            document.getElementById('confGalleryFontFamily').value = config.galleryFontFamily;
+            document.getElementById('printIntroMessage').innerText = config.introMessage;
+        }
+        function saveConfig(e) {
+            e.preventDefault();
+            config.systemName = document.getElementById('confSystemName').value;
+            config.companyName = document.getElementById('confName').value;
+            config.address = document.getElementById('confAddress').value;
+            config.phone = document.getElementById('confPhone').value;
+            config.color = document.getElementById('confColor').value;
+            config.taxRate = parseFloat(document.getElementById('confTax').value);
+            config.nextFolio = parseInt(document.getElementById('confNextFolio').value);
+            config.fiscalData = document.getElementById('confFiscalData').value;
+            config.introMessage = document.getElementById('confIntroMessage').value;
+            config.fontFamily = document.getElementById('confFontFamily').value;
+            config.fontSize = document.getElementById('confFontSize').value;
+            config.companyTitleSize = document.getElementById('confCompanyTitleSize').value;
+            config.galleryFontSize = document.getElementById('confGalleryFontSize').value;
+            config.galleryTitleSize = document.getElementById('confGalleryTitleSize').value;
+            config.ticketLogoSize = document.getElementById('confTicketLogoSize').value;
+            config.galleryFontFamily = document.getElementById('confGalleryFontFamily').value;
+            const file = document.getElementById('confLogoInput').files[0];
+            if(file) resizeImage(file, 300, (base64) => { config.logo = base64; saveData(); applyConfig(); showToast("Configuración guardada"); });
+            else { saveData(); applyConfig(); showToast("Configuración guardada"); }
+        }
+        function updateSelectors() {
+            const s1=document.getElementById('productSelector'), s2=document.getElementById('pkgProductSelect');
+            s1.innerHTML='<option value="">Seleccione...</option>'; s2.innerHTML='';
+            products.forEach(p=>{ const o=`<option value="${p.id}">${p.name} - $${p.price}</option>`; s1.innerHTML+=o; s2.innerHTML+=o; });
+            const s3=document.getElementById('packageSelector'); s3.innerHTML='<option value="">Seleccione...</option>';
+            packages.forEach(p=> s3.innerHTML+=`<option value="${p.id}">${p.name}</option>`);
+        }
+        function showSection(id) {
+            document.querySelectorAll('.section-content').forEach(el=>el.classList.add('d-none'));
+            document.getElementById(id).classList.remove('d-none');
+            document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+            event.target.closest('.nav-link').classList.add('active');
+            if(id === 'productsSection') renderProducts();
+            if(id === 'packagesSection') renderPackages();
+            if(id === 'historySection') renderHistory();
+        }
+    </script>
+</body>
+</html>
